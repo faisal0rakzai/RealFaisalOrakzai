@@ -42,18 +42,42 @@ function shellStart(route, current, title) {
 }
 function shellEnd() { return `</main>`; }
 function amazonLink(book, label = "View on Amazon") {
+  if (!book.amazonUrl) return "";
   return `<a class="button" href="${esc(book.amazonUrl)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
+}
+function googlePlayLink(book) {
+  if (!book.googlePlayUrl) return "";
+  return `<a class="button" href="${esc(book.googlePlayUrl)}" target="_blank" rel="noopener noreferrer">Read on Google Play Books ↗</a>`;
 }
 function coverFigure(book, priority = false, number = "") {
   const loading = "eager";
   const fetchPriority = priority ? ' fetchpriority="high"' : ' fetchpriority="auto"';
-  return `<figure class="book-cover" style="max-width:300px;margin:0 auto 22px;padding:8px;border:1px solid rgba(243,186,47,.28);background:#09121e"><img src="${esc(book.cover)}" width="${book.coverWidth}" height="${book.coverHeight}" alt="Cover of ${esc(book.title)} by Faisal Orakzai" loading="${loading}"${fetchPriority} decoding="async" style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain"><figcaption style="margin-top:10px;font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45)">${number ? `Book ${esc(number)} · ` : ""}Author-supplied cover artwork</figcaption></figure>`;
+  return `<figure class="book-cover" style="max-width:300px;margin:0 auto 22px;padding:8px;border:1px solid rgba(243,186,47,.28);background:#09121e"><img src="${esc(book.cover)}" width="${book.coverWidth}" height="${book.coverHeight}" alt="${esc(book.imageAlt || `Cover of ${book.title} by Faisal Orakzai`)}" loading="${loading}"${fetchPriority} decoding="async" style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain"><figcaption style="margin-top:10px;font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45)">${number ? `Book ${esc(number)} · ` : ""}Author-supplied cover artwork</figcaption></figure>`;
 }
 function bookCard(book, index) {
-  return `<article class="card">${coverFigure(book, false, index)}<p class="eyebrow">${esc(book.format)} · ${esc(book.language)}</p><h2><a href="${esc(book.path)}">${esc(book.shortTitle)}</a></h2><p class="lede">${esc(book.title.slice(book.shortTitle.length).replace(/^:\s*/, ""))}</p><p>${esc(book.directoryDescription)}</p><p class="note">Published ${esc(book.displayDate)} · ${esc(book.publisher)}</p><div class="actions"><a href="${esc(book.path)}">Book details →</a>${amazonLink(book)}</div></article>`;
+  const subtitle = book.subtitle || book.title.slice(book.shortTitle.length).replace(/^:\s*/, "");
+  const type = book.format || book.bookType || "Book";
+  const publication = book.displayDate && book.publisher ? `<p class="note">Published ${esc(book.displayDate)} · ${esc(book.publisher)}</p>` : book.category ? `<p class="note">${esc(book.category.join(" · "))}</p>` : "";
+  return `<article class="card">${coverFigure(book, false, index)}<p class="eyebrow">${esc(type)} · ${esc(book.language)}</p><h2><a href="${esc(book.path)}">${esc(book.shortTitle)}</a></h2><p class="lede">${esc(subtitle)}</p><p>${esc(book.directoryDescription)}</p>${publication}<div class="actions"><a href="${esc(book.path)}">Book details →</a>${amazonLink(book)}${googlePlayLink(book)}</div></article>`;
+}
+function superintelligenceDetail(book, index) {
+  const paragraphs = book.aboutParagraphs.map((text) => `<p>${esc(text)}</p>`).join("");
+  const topics = book.topics.map((topic) => `<li>${esc(topic)}</li>`).join("");
+  const facts = [
+    ["Full title", esc(book.title)], ["Subtitle", esc(book.subtitle)],
+    ["Author", `<a href="https://faisalorakzai.com/">Faisal Orakzai</a>`],
+    ["Language", esc(book.language)], ["Genre", esc(book.category.join(", "))],
+    ["Book type", esc(book.bookType)],
+    ...(book.format ? [["Format", esc(book.format)]] : []),
+    ...(book.publisher ? [["Publisher", esc(book.publisher)]] : []),
+    ...(book.displayDate ? [["Publication date", esc(book.displayDate)]] : []),
+    ["Retailer availability", book.amazonUrl || book.googlePlayUrl ? "See verified retailer links above." : "No verified retailer product links are available yet."],
+  ];
+  return `${shellStart(book.path, book.shortTitle, book.title)}<header class="hero">${coverFigure(book, true, index)}<p class="eyebrow">Book 03 · <a href="https://faisalorakzai.com/">Faisal Orakzai</a></p><h1>${esc(book.shortTitle)}</h1><p class="lede">${esc(book.subtitle)}</p><p class="lede">${esc(book.description)}</p><div class="actions">${amazonLink(book, "Buy on Amazon")}${googlePlayLink(book)}<a href="/books">← All Books &amp; Publications</a></div></header><section><h2>About this book</h2>${paragraphs}</section><section class="section"><h2>Key topics</h2><ul class="topic-list">${topics}</ul></section><section class="section"><h2>About the author</h2><p>${esc(book.authorBio)}</p><p><a href="https://faisalorakzai.com/">Faisal Orakzai’s website →</a></p></section><section class="section"><h2>Other books in the collection</h2><div class="actions">${books.filter((entry) => entry.slug !== book.slug).map((entry) => `<a href="${esc(entry.path)}">${esc(entry.shortTitle)} →</a>`).join("")}<a href="/books">All Books &amp; Publications →</a></div></section><aside class="panel section" aria-label="Book information"><h2>Book information</h2><dl class="facts">${facts.map(([term, value]) => `<div class="fact"><dt>${term}</dt><dd>${value}</dd></div>`).join("")}</dl></aside>${shellEnd()}`;
 }
 function detailPage(book, index) {
-  const other = books.find((entry) => entry.slug !== book.slug);
+  if (book.slug === "architecting-superintelligence") return superintelligenceDetail(book, index);
+  const others = books.filter((entry) => entry.slug !== book.slug);
   const isSovereign = book.slug === "the-sovereign-stack";
   const intro = isSovereign
     ? "The verified Amazon listing and the available book contents describe a practical route through blockchain fundamentals, infrastructure, smart contracts, tokenization, digital identity, enterprise systems, security, interoperability and Web3."
@@ -68,13 +92,13 @@ function detailPage(book, index) {
     ["Amazon ASIN", esc(book.asin)],
   ];
   const topics = book.topics.map((topic) => `<li>${esc(topic)}</li>`).join("");
-  return `${shellStart(book.path, book.shortTitle, book.title)}<header class="hero">${coverFigure(book, true, index)}<p class="eyebrow">Book by <a href="${person.profileUrl}">Faisal Orakzai</a></p><h1>${esc(book.shortTitle)}</h1><p class="lede">${esc(book.title.slice(book.shortTitle.length).replace(/^:\s*/, ""))}</p><p class="lede">${esc(book.description)}</p><div class="actions">${amazonLink(book)}<a href="/books">← All books</a></div></header><section><h2>About this book</h2><p>${esc(book.description)}</p><p>${esc(intro)}</p></section><section class="section"><h2>Topics covered</h2><ul class="topic-list">${topics}</ul></section><section class="section"><h2>About the author</h2><p>${esc(person.description)}</p><p><a href="${person.profileUrl}">Read Faisal Orakzai’s author profile →</a></p></section><section class="section"><h2>Related reading</h2><p>Explore technical research and publications by Faisal Orakzai, or read the companion title in this collection.</p><div class="actions"><a href="/research">Research &amp; publications →</a><a href="${other.path}">${esc(other.shortTitle)} →</a></div></section><aside class="panel section" aria-label="Publication details"><h2>Publication details</h2><dl class="facts">${facts.map(([term, value]) => `<div class="fact"><dt>${term}</dt><dd>${value}</dd></div>`).join("")}</dl><p class="note">ISBN-13 is not listed in the verified product details. Amazon is the source for current price and availability.</p><div class="actions">${amazonLink(book)}</div></aside>${shellEnd()}`;
+  return `${shellStart(book.path, book.shortTitle, book.title)}<header class="hero">${coverFigure(book, true, index)}<p class="eyebrow">Book by <a href="${person.profileUrl}">Faisal Orakzai</a></p><h1>${esc(book.shortTitle)}</h1><p class="lede">${esc(book.title.slice(book.shortTitle.length).replace(/^:\s*/, ""))}</p><p class="lede">${esc(book.description)}</p><div class="actions">${amazonLink(book)}<a href="/books">← All books</a></div></header><section><h2>About this book</h2><p>${esc(book.description)}</p><p>${esc(intro)}</p></section><section class="section"><h2>Topics covered</h2><ul class="topic-list">${topics}</ul></section><section class="section"><h2>About the author</h2><p>${esc(person.description)}</p><p><a href="${person.profileUrl}">Read Faisal Orakzai’s author profile →</a></p></section><section class="section"><h2>Related reading</h2><p>Explore technical research and publications by Faisal Orakzai, or read the other books in this collection.</p><div class="actions"><a href="/research">Research &amp; publications →</a>${others.map((entry) => `<a href="${esc(entry.path)}">${esc(entry.shortTitle)} →</a>`).join("")}</div></section><aside class="panel section" aria-label="Publication details"><h2>Publication details</h2><dl class="facts">${facts.map(([term, value]) => `<div class="fact"><dt>${term}</dt><dd>${value}</dd></div>`).join("")}</dl><p class="note">ISBN-13 is not listed in the verified product details. Amazon is the source for current price and availability.</p><div class="actions">${amazonLink(book)}</div></aside>${shellEnd()}`;
 }
 function directoryPage() {
-  return `${shellStart("/books", "Books & Publications")}<header class="hero"><p class="eyebrow">Books · Faisal Orakzai</p><h1>Books &amp; Publications</h1><p class="lede">Two books by Faisal Orakzai explore distinct but connected subjects: blockchain infrastructure and the relationship between heritage, identity and a technology-shaped future.</p><p>Author: <a href="${person.profileUrl}">Faisal Orakzai</a> · <a href="/research">Research &amp; publications</a></p></header><section class="grid" aria-label="Books by Faisal Orakzai">${books.map((book, index) => bookCard(book, String(index + 1).padStart(2, "0"))).join("")}</section><section class="section"><h2>About the author</h2><p>${esc(person.description)}</p><div class="actions"><a href="${person.profileUrl}">Read the author profile →</a><a href="/research">Browse research and publications →</a></div><p class="note">Amazon product pages are the source for current price and availability.</p></section>${shellEnd()}`;
+  return `${shellStart("/books", "Books & Publications")}<header class="hero"><p class="eyebrow">Books · Faisal Orakzai</p><h1>Books &amp; Publications</h1><p class="lede">Three books by Faisal Orakzai explore blockchain infrastructure, heritage and identity, and the scientific foundations and future possibilities of superintelligent systems.</p><p>Author: <a href="${person.profileUrl}">Faisal Orakzai</a> · <a href="/research">Research &amp; publications</a></p></header><section class="grid" aria-label="Books by Faisal Orakzai">${books.map((book, index) => bookCard(book, String(index + 1).padStart(2, "0"))).join("")}</section><section class="section"><h2>About the author</h2><p>${esc(person.description)}</p><div class="actions"><a href="${person.profileUrl}">Read the author profile →</a><a href="/research">Browse research and publications →</a></div><p class="note">Retailer product pages are linked when verified URLs are available.</p></section>${shellEnd()}`;
 }
 function authorPage() {
-  const cards = books.map((book, index) => `<article class="card">${coverFigure(book, false, String(index + 1).padStart(2, "0"))}<p class="eyebrow">Book ${String(index + 1).padStart(2, "0")} · ${esc(book.displayDate)}</p><h3><a href="${esc(book.path)}">${esc(book.title)}</a></h3><p>${esc(book.directoryDescription)}</p></article>`).join("");
+  const cards = books.map((book, index) => `<article class="card">${coverFigure(book, false, String(index + 1).padStart(2, "0"))}<p class="eyebrow">Book ${String(index + 1).padStart(2, "0")}${book.displayDate ? ` · ${esc(book.displayDate)}` : ""}</p><h3><a href="${esc(book.path)}">${esc(book.title)}</a></h3><p>${esc(book.directoryDescription)}</p></article>`).join("");
   return `${shellStart(person.profileUrl, "Author profile")}<section class="author-row hero"><figure><img src="${esc(person.image)}" width="1080" height="1080" alt="Portrait of Faisal Orakzai" loading="eager" fetchpriority="high" decoding="async"><figcaption class="note">Faisal Orakzai · Author</figcaption></figure><div><p class="eyebrow">Author profile</p><h1>Faisal Orakzai</h1><p>${esc(person.fullName)}</p><p class="lede">${esc(person.description)}</p><p>His books address both practical digital infrastructure and the cultural histories that inform identity and community. <em>The Sovereign Stack</em> focuses on blockchain systems; <em>I’m Orakzai</em> connects heritage and history with technology and the future.</p><div class="actions"><a href="/books">Browse the books →</a><a href="${esc(person.amazonAuthorUrl)}" target="_blank" rel="noopener noreferrer">Amazon author page ↗</a></div></div></section><section class="section"><h2>Books by Faisal Orakzai</h2><div class="grid">${cards}</div></section><section class="section"><h2>Research &amp; official profiles</h2><div class="actions"><a href="/research">Research &amp; publications →</a>${person.sameAs.map((url) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")} ↗</a>`).join("")}</div></section>${shellEnd()}`;
 }
 
@@ -83,8 +107,8 @@ const routes = [
     path: "books",
     kind: "directory",
     title: "Books & Publications | Faisal Orakzai",
-    description: "Explore two books by Faisal Orakzai: The Sovereign Stack on blockchain infrastructure and I’m Orakzai on heritage, Pashtun identity, history and technology.",
-    keywords: "Faisal Orakzai books, The Sovereign Stack, I’m Orakzai, blockchain book, Orakzai heritage",
+    description: "Explore books by Faisal Orakzai: Architecting Superintelligence on artificial intelligence and machine learning, The Sovereign Stack on blockchain, and I’m Orakzai on heritage and identity.",
+    keywords: "Faisal Orakzai books, The Sovereign Stack, I’m Orakzai, Architecting Superintelligence, artificial intelligence book, machine learning, blockchain book, Orakzai heritage",
     content: directoryPage(),
     image: `${BASE}${books[0].cover}`,
     imageType: imageType(books[0].cover),
@@ -97,7 +121,7 @@ const routes = [
     path: "author/faisal-orakzai",
     kind: "author",
     title: "Author Profile | Faisal Orakzai",
-    description: "Official author profile for Faisal Orakzai, Pakistani technology entrepreneur, researcher and author of The Sovereign Stack and I’m Orakzai.",
+    description: "Official author profile for Faisal Orakzai, Pakistani technology entrepreneur, researcher and author of The Sovereign Stack, I’m Orakzai and Architecting Superintelligence.",
     keywords: "Faisal Orakzai author, Faisal Orakzai biography, Faisal Orakzai books, Pakistani technology author",
     content: authorPage(),
     image: portrait,
@@ -111,19 +135,23 @@ const routes = [
     path: book.path.slice(1),
     kind: "book",
     book,
-    title: index === 0 ? "The Sovereign Stack: Blockchain | Faisal Orakzai" : "I’m Orakzai: Heritage & Identity | Faisal Orakzai",
-    description: index === 0
+    title: book.seoTitle || (index === 0 ? "The Sovereign Stack: Blockchain | Faisal Orakzai" : index === 1 ? "I’m Orakzai: Heritage & Identity | Faisal Orakzai" : book.title + " | Faisal Orakzai"),
+    description: book.seoDescription || (index === 0
       ? "The Sovereign Stack by Faisal Orakzai is a practical book on blockchain infrastructure, smart contracts, tokenization, digital identity, security and Web3."
-      : "I’m Orakzai by Faisal Orakzai explores Orakzai heritage, Pashtun identity, history and the connections between culture, technology and the future.",
-    keywords: index === 0
+      : index === 1
+        ? "I’m Orakzai by Faisal Orakzai explores Orakzai heritage, Pashtun identity, history and the connections between culture, technology and the future."
+        : book.description),
+    keywords: book.seoKeywords || (index === 0
       ? "The Sovereign Stack, Faisal Orakzai, blockchain infrastructure book, smart contracts, tokenization, digital identity, Web3"
-      : "I’m Orakzai, Faisal Orakzai, Orakzai heritage, Pashtun identity, Pashtun history, culture and technology",
+      : index === 1
+        ? "I’m Orakzai, Faisal Orakzai, Orakzai heritage, Pashtun identity, Pashtun history, culture and technology"
+        : "Architecting Superintelligence, Faisal Orakzai, artificial intelligence, superintelligence, AGI, machine learning, AI safety"),
     content: detailPage(book, String(index + 1).padStart(2, "0")),
     image: `${BASE}${book.cover}`,
     imageType: imageType(book.cover),
     imageWidth: book.coverWidth,
     imageHeight: book.coverHeight,
-    imageAlt: `Cover of ${book.title} by ${person.name}`,
+    imageAlt: book.imageAlt || `Cover of ${book.title} by ${person.name}`,
     crumbs: [
       { name: "Books", url: `${BASE}/books` },
       { name: book.shortTitle, url: `${BASE}${book.path}` },
@@ -174,12 +202,32 @@ for (const route of routes) {
   html = html.replace(/<meta name="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${route.image}"`);
   html = html.replace(/<meta name="twitter:image:alt"[^>]*>/g, `<meta name="twitter:image:alt" content="${esc(route.imageAlt)}" />`);
 
+  const bookEntity = route.kind === "book" ? {
+    "@type": "Book",
+    "@id": `${canonicalUrl}#book`,
+    name: route.book.title,
+    ...(route.book.shortTitle !== route.book.title ? { alternateName: route.book.shortTitle } : {}),
+    author: { "@type": "Person", "@id": personId, name: person.name, url: BASE, sameAs: person.sameAs },
+    url: canonicalUrl,
+    mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
+    isPartOf: { "@id": `${BASE}/books#collection` },
+    description: route.book.description,
+    keywords: route.book.topics,
+    image: route.image,
+    inLanguage: route.book.language === "English" ? "en" : route.book.language,
+    ...(route.book.format ? { bookFormat: "https://schema.org/EBook" } : {}),
+    ...(route.book.datePublished ? { datePublished: route.book.datePublished } : {}),
+    ...(route.book.publisher ? { publisher: { "@type": "Organization", name: route.book.publisher } } : {}),
+    ...(route.book.amazonUrl || route.book.googlePlayUrl ? { sameAs: [route.book.amazonUrl, route.book.googlePlayUrl].filter(Boolean) } : {}),
+    ...(route.book.asin ? { identifier: { "@type": "PropertyValue", propertyID: "ASIN", value: route.book.asin } } : {}),
+    ...(route.book.edition ? { bookEdition: route.book.edition } : {}),
+  } : null;
   const pageSchema = route.kind === "book"
     ? {
         "@context": "https://schema.org",
         "@graph": [
           { "@type": "WebPage", "@id": `${canonicalUrl}#webpage`, url: canonicalUrl, name: title, description: route.description, image: route.image, mainEntity: { "@id": `${canonicalUrl}#book` } },
-          { "@type": "Book", "@id": `${canonicalUrl}#book`, name: route.book.title, alternateName: route.book.shortTitle, author: { "@id": personId }, url: canonicalUrl, mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` }, isPartOf: { "@id": `${BASE}/books#collection` }, description: route.book.description, keywords: route.book.topics, image: route.image, bookFormat: "https://schema.org/EBook", inLanguage: "en", datePublished: route.book.datePublished, publisher: { "@type": "Organization", name: route.book.publisher }, sameAs: route.book.amazonUrl, identifier: { "@type": "PropertyValue", propertyID: "ASIN", value: route.book.asin }, ...(route.book.edition ? { bookEdition: route.book.edition } : {}) },
+          bookEntity,
         ],
       }
     : route.kind === "directory"
@@ -205,8 +253,8 @@ for (const route of routes) {
               url: `${BASE}${book.path}`,
               image: `${BASE}${book.cover}`,
               author: { "@id": personId },
-              sameAs: book.amazonUrl,
-              identifier: { "@type": "PropertyValue", propertyID: "ASIN", value: book.asin },
+              ...(book.amazonUrl || book.googlePlayUrl ? { sameAs: [book.amazonUrl, book.googlePlayUrl].filter(Boolean) } : {}),
+              ...(book.asin ? { identifier: { "@type": "PropertyValue", propertyID: "ASIN", value: book.asin } } : {}),
             },
           })),
         },

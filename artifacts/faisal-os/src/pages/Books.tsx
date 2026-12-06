@@ -4,13 +4,25 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ExternalLink } from "luc
 import SEOHead from "@/components/shared/SEOHead";
 import bookData from "@/data/books.json";
 
-const { author, books } = bookData;
+type BookRecord = {
+  slug: string; path: string; shortTitle: string; title: string; subtitle?: string;
+  cover: string; coverWidth: number; coverHeight: number; imageAlt?: string;
+  description: string; directoryDescription: string; aboutParagraphs?: string[];
+  topics: string[]; asin?: string; amazonUrl?: string; googlePlayUrl?: string;
+  publisher?: string; datePublished?: string; displayDate?: string; format?: string;
+  language: string; edition?: string; category?: string[]; bookType?: string;
+  seoTitle?: string; seoDescription?: string; seoKeywords?: string; authorBio?: string;
+};
+const { author } = bookData;
+const books = bookData.books as BookRecord[];
 const personUrl = `https://faisalorakzai.com${author.profileUrl}`;
 const portraitUrl = `https://faisalorakzai.com${author.image}`;
 const coverUrl = (path: string) => `https://faisalorakzai.com${path}`;
 const coverMimeType = (path: string) => path.endsWith(".webp") ? "image/webp" : "image/jpeg";
 const sovereign = books[0];
 const imOrakzai = books[1];
+const superintelligence = books[2];
+const subtitleOf = (book: BookRecord) => book.subtitle ?? book.title.slice(book.shortTitle.length).replace(/^:\s*/, "");
 
 type TrackParams = Record<string, string>;
 function trackBookEvent(eventName: string, params: TrackParams = {}) {
@@ -54,12 +66,12 @@ function Breadcrumbs({ current, bookTitle }: { current: string; bookTitle?: stri
   );
 }
 
-function BookCover({ book, large = false, number }: { book: (typeof books)[number]; large?: boolean; number?: string }) {
+function BookCover({ book, large = false, number }: { book: BookRecord; large?: boolean; number?: string }) {
   return (
     <figure className={`m-0 flex flex-col items-center justify-center gap-3 border border-[#F3BA2F]/25 bg-[#09121e] p-4 ${large ? "min-h-[320px] sm:min-h-[440px]" : "min-h-[280px]"}`}>
       <img
-        src={coverUrl(book.cover)}
-        alt={`Cover of ${book.title} by Faisal Orakzai`}
+        src={book.cover}
+        alt={book.imageAlt ?? `Cover of ${book.title} by Faisal Orakzai`}
         width={book.coverWidth}
         height={book.coverHeight}
         loading="eager"
@@ -75,16 +87,26 @@ function BookCover({ book, large = false, number }: { book: (typeof books)[numbe
   );
 }
 
-function AmazonButton({ book, location }: { book: (typeof books)[number]; location: string }) {
+function AmazonButton({ book, location }: { book: BookRecord; location: string }) {
+  if (!book.amazonUrl) return null;
   return (
     <a
       href={book.amazonUrl}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => trackBookEvent("amazon_button_click", { book_title: book.title, asin: book.asin, page_location: location })}
+      onClick={() => trackBookEvent("amazon_button_click", { book_title: book.title, asin: book.asin ?? "", page_location: location })}
       className="inline-flex min-h-12 items-center justify-center gap-3 bg-[#F3BA2F] px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-[#ffd666] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3BA2F]"
     >
       View on Amazon <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+    </a>
+  );
+}
+
+function GooglePlayButton({ book, location }: { book: BookRecord; location: string }) {
+  if (!book.googlePlayUrl) return null;
+  return (
+    <a href={book.googlePlayUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackBookEvent("google_play_button_click", { book_title: book.title, page_location: location })} className="inline-flex min-h-12 items-center justify-center gap-2 border border-white/15 px-5 py-3 text-sm text-white/75 transition-colors hover:border-[#F3BA2F]/50 hover:text-[#F3BA2F]">
+      Read on Google Play Books <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
     </a>
   );
 }
@@ -113,25 +135,26 @@ function ResearchLink({ children = "Research & publications", className = "" }: 
   );
 }
 
-function BookCard({ book, number }: { book: (typeof books)[number]; number: string }) {
+function BookCard({ book, number }: { book: BookRecord; number: string }) {
   return (
     <article className="grid gap-7 border-t border-white/10 py-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10 md:py-10">
       <Link href={book.path} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F3BA2F]" aria-label={`Read details about ${book.title}`}>
         <BookCover book={book} number={number} />
       </Link>
       <div className="flex flex-col justify-center">
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.28em] text-[#F3BA2F]/70">{book.format} · {book.language}</p>
+        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.28em] text-[#F3BA2F]/70">{book.format ?? book.bookType ?? "Book"} · {book.language}</p>
         <h2 className="font-serif text-2xl leading-snug text-white sm:text-3xl">
           <Link href={book.path} className="hover:text-[#F3BA2F]">{book.shortTitle}</Link>
         </h2>
-        <p className="mt-2 max-w-2xl font-serif text-base leading-snug text-white/75">{book.title.slice(book.shortTitle.length).replace(/^:\s*/, "")}</p>
+        <p className="mt-2 max-w-2xl font-serif text-base leading-snug text-white/75">{subtitleOf(book)}</p>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-white/60">{book.directoryDescription}</p>
-        <p className="mt-4 text-xs text-white/45">Published {book.displayDate} · {book.publisher}</p>
+        {book.displayDate && book.publisher ? <p className="mt-4 text-xs text-white/45">Published {book.displayDate} · {book.publisher}</p> : <p className="mt-4 text-xs text-white/45">{book.category?.join(" · ")}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <Link href={book.path} className="inline-flex items-center gap-2 text-sm text-[#F3BA2F] hover:text-white">
             Book details <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
           <AmazonButton book={book} location="/books" />
+          <GooglePlayButton book={book} location="/books" />
         </div>
       </div>
     </article>
@@ -144,14 +167,14 @@ export function BooksDirectory() {
     <div className="min-h-screen bg-[#05080d] px-5 pb-24 pt-28 text-white sm:px-8">
       <SEOHead
         title="Books & Publications | Faisal Orakzai"
-        description="Explore two books by Faisal Orakzai: The Sovereign Stack on blockchain infrastructure and I’m Orakzai on heritage, Pashtun identity, history and technology."
+        description="Explore books by Faisal Orakzai: Architecting Superintelligence on AI, machine learning and AGI; The Sovereign Stack on blockchain; and I’m Orakzai on heritage and identity."
         path="/books"
         image={coverUrl(sovereign.cover)}
         imageType={coverMimeType(sovereign.cover)}
         imageWidth={sovereign.coverWidth}
         imageHeight={sovereign.coverHeight}
         imageAlt={`Cover of ${sovereign.title} by ${author.name}`}
-        keywords="Faisal Orakzai books, The Sovereign Stack, I’m Orakzai, blockchain book, Orakzai heritage"
+        keywords="Faisal Orakzai books, The Sovereign Stack, I’m Orakzai, Architecting Superintelligence, artificial intelligence book, machine learning, blockchain book, Orakzai heritage"
         breadcrumbLabel="Books & Publications"
       />
       <div className="mx-auto max-w-6xl">
@@ -160,7 +183,7 @@ export function BooksDirectory() {
           <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.34em] text-[#F3BA2F]">Books · Faisal Orakzai</p>
           <h1 className="font-serif text-4xl leading-tight text-white sm:text-6xl">Books &amp; Publications</h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-white/60 sm:text-lg">
-            Two books by Faisal Orakzai explore distinct but connected subjects: blockchain infrastructure and the relationship between heritage, identity and a technology-shaped future.
+            Three books by Faisal Orakzai explore blockchain infrastructure, Orakzai heritage and identity, and the scientific foundations and future possibilities of superintelligent systems.
           </p>
           <p className="mt-4 text-sm text-white/45">Author: <AuthorLink className="text-[#F3BA2F] underline decoration-[#F3BA2F]/30 underline-offset-4 hover:text-white" /> · <ResearchLink className="text-[#F3BA2F] underline decoration-[#F3BA2F]/30 underline-offset-4 hover:text-white" /></p>
         </header>
@@ -168,6 +191,7 @@ export function BooksDirectory() {
         <section aria-label="Books by Faisal Orakzai" className="border-b border-white/10">
           <BookCard book={sovereign} number="01" />
           <BookCard book={imOrakzai} number="02" />
+          <BookCard book={superintelligence} number="03" />
         </section>
 
         <section className="mt-16 grid gap-8 border-t border-[#F3BA2F]/20 pt-10 md:grid-cols-[1.15fr_0.85fr]">
@@ -196,7 +220,7 @@ export function AuthorProfile() {
     <div className="min-h-screen bg-[#05080d] px-5 pb-24 pt-28 text-white sm:px-8">
       <SEOHead
         title="Author Profile | Faisal Orakzai"
-        description="Official author profile for Faisal Orakzai, Pakistani technology entrepreneur, researcher and author of The Sovereign Stack and I’m Orakzai."
+        description="Official author profile for Faisal Orakzai, Pakistani technology entrepreneur, researcher and author of The Sovereign Stack, I’m Orakzai and Architecting Superintelligence."
         path={author.profileUrl}
         type="profile"
         image={portraitUrl}
@@ -220,7 +244,7 @@ export function AuthorProfile() {
             <p className="mt-2 text-sm text-white/45">{author.fullName}</p>
             <p className="mt-7 text-base leading-8 text-white/70">{author.description}</p>
             <p className="mt-5 text-sm leading-7 text-white/60">
-              His books address both practical digital infrastructure and the cultural histories that inform identity and community. The Sovereign Stack focuses on blockchain systems and their applications; I’m Orakzai connects heritage and history with technology and the future.
+              His books address practical digital infrastructure, cultural histories and the future of intelligent systems. The Sovereign Stack focuses on blockchain; I’m Orakzai connects heritage and history with technology; Architecting Superintelligence explores advanced intelligent systems.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/books" className="inline-flex min-h-12 items-center gap-3 bg-[#F3BA2F] px-5 py-3 text-sm font-semibold text-black hover:bg-[#ffd666]">Browse the books <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
@@ -235,7 +259,7 @@ export function AuthorProfile() {
             {books.map((book, index) => (
               <Link key={book.slug} href={book.path} onClick={() => trackBookEvent("related_publication_click", { destination: book.path, source_page: author.profileUrl })} className="group border border-white/10 p-5 transition-colors hover:border-[#F3BA2F]/40">
                 <BookCover book={book} number={`0${index + 1}`} />
-                <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#F3BA2F]/65">Book 0{index + 1} · {book.displayDate}</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#F3BA2F]/65">Book 0{index + 1}{book.displayDate ? ` · ${book.displayDate}` : ""}</p>
                 <h3 className="mt-3 font-serif text-xl leading-snug text-white group-hover:text-[#F3BA2F]">{book.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-white/55">{book.directoryDescription}</p>
               </Link>
@@ -261,7 +285,7 @@ export function AuthorProfile() {
 function BookDetail({ book, pageTitle, metaDescription, topicsIntro, keywords }: { book: (typeof books)[number]; pageTitle: string; metaDescription: string; topicsIntro: string; keywords: string }) {
   usePageView("book_detail", book.title);
   const isSovereign = book.slug === "the-sovereign-stack";
-  const related = isSovereign ? imOrakzai : sovereign;
+  const related = books.filter((entry) => entry.slug !== book.slug);
   return (
     <div className="min-h-screen bg-[#05080d] px-5 pb-24 pt-28 text-white sm:px-8">
       <SEOHead
@@ -316,10 +340,10 @@ function BookDetail({ book, pageTitle, metaDescription, topicsIntro, keywords }:
             </section>
             <section className="mt-10 border-t border-white/10 pt-8">
               <h2 className="font-serif text-2xl text-white">Related reading</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">Explore technical research and publications by Faisal Orakzai, or read about the other book in this collection.</p>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-white/55">Explore technical research and publications by Faisal Orakzai, or read the other books in this collection.</p>
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
                 <ResearchLink className="inline-flex items-center gap-2 text-sm text-[#F3BA2F] hover:text-white">Research &amp; publications <ArrowRight aria-hidden="true" className="h-4 w-4" /></ResearchLink>
-                <Link href={related.path} onClick={() => trackBookEvent("related_publication_click", { destination: related.path, source_page: book.path })} className="inline-flex items-center gap-2 text-sm text-white/65 hover:text-[#F3BA2F]">{related.shortTitle} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
+                {related.map((entry) => <Link key={entry.slug} href={entry.path} onClick={() => trackBookEvent("related_publication_click", { destination: entry.path, source_page: book.path })} className="inline-flex items-center gap-2 text-sm text-white/65 hover:text-[#F3BA2F]">{entry.shortTitle} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>)}
               </div>
             </section>
           </div>
@@ -367,5 +391,98 @@ export function ImOrakzaiPage() {
       keywords="I’m Orakzai, Faisal Orakzai, Orakzai heritage, Pashtun identity, Pashtun history, culture and technology"
       topicsIntro="The verified Amazon description and the author’s publication announcement frame the book around identity, heritage, history and culture, then connect those subjects with technology, entrepreneurship and the future."
     />
+  );
+}
+
+
+export function ArchitectingSuperintelligencePage() {
+  const book = superintelligence;
+  usePageView("book_detail", book.title);
+  const related = books.filter((entry) => entry.slug !== book.slug);
+  const paragraphs = book.aboutParagraphs ?? [book.description];
+  const hasRetailer = Boolean(book.amazonUrl || book.googlePlayUrl);
+  return (
+    <div className="min-h-screen bg-[#05080d] px-5 pb-24 pt-28 text-white sm:px-8">
+      <SEOHead
+        title={book.seoTitle ?? "Architecting Superintelligence: Beyond Artificial Intelligence | Faisal Orakzai"}
+        description={book.seoDescription ?? book.description}
+        path={book.path}
+        type="book"
+        image={coverUrl(book.cover)}
+        imageType={coverMimeType(book.cover)}
+        imageWidth={book.coverWidth}
+        imageHeight={book.coverHeight}
+        imageAlt={book.imageAlt}
+        keywords={book.seoKeywords}
+        breadcrumbLabel={book.shortTitle}
+      />
+      <div className="mx-auto max-w-6xl">
+        <Breadcrumbs current={book.shortTitle} bookTitle={book.title} />
+        <header className="grid items-center gap-9 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] md:gap-14">
+          <BookCover book={book} number="03" large />
+          <div>
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.3em] text-[#F3BA2F]/75">Book 03 · <a href="https://faisalorakzai.com/" className="text-[#F3BA2F] hover:text-white">Faisal Orakzai</a></p>
+            <h1 className="font-serif text-3xl leading-tight text-white sm:text-5xl">{book.shortTitle}</h1>
+            <p className="mt-3 max-w-3xl font-serif text-xl leading-snug text-white/80 sm:text-2xl">{subtitleOf(book)}</p>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-white/65">{book.description}</p>
+            <div className="mt-7 flex flex-wrap gap-3 text-xs text-white/45">
+              <span className="border border-white/10 px-3 py-2">{book.bookType}</span>
+              <span className="border border-white/10 px-3 py-2">{book.language}</span>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <AmazonButton book={book} location={book.path} />
+              <GooglePlayButton book={book} location={book.path} />
+              <Link href="/books" className="inline-flex items-center gap-2 text-sm text-white/55 hover:text-[#F3BA2F]"><ArrowLeft aria-hidden="true" className="h-4 w-4" /> All Books &amp; Publications</Link>
+            </div>
+          </div>
+        </header>
+
+        <div className="mt-16 grid gap-12 border-t border-white/10 pt-10 md:grid-cols-[minmax(0,1fr)_290px]">
+          <div>
+            <section aria-labelledby="book-overview-heading">
+              <h2 id="book-overview-heading" className="font-serif text-2xl text-white sm:text-3xl">About this book</h2>
+              <div className="mt-5 max-w-3xl space-y-4 text-sm leading-8 text-white/60">
+                {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+            </section>
+            <section aria-labelledby="book-topics-heading" className="mt-10">
+              <h2 id="book-topics-heading" className="font-serif text-2xl text-white">Key topics</h2>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {book.topics.map((topic) => <li key={topic} className="border-l border-[#F3BA2F]/50 bg-white/[0.025] px-4 py-3 text-sm text-white/65">{topic}</li>)}
+              </ul>
+            </section>
+            <section className="mt-10 border-t border-white/10 pt-8">
+              <h2 className="font-serif text-2xl text-white">About the author</h2>
+              <p className="mt-4 max-w-3xl text-sm leading-7 text-white/60">{book.authorBio}</p>
+              <a href="https://faisalorakzai.com/" className="mt-4 inline-flex items-center gap-2 text-sm text-[#F3BA2F] hover:text-white">Faisal Orakzai’s website <ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
+            </section>
+            <section className="mt-10 border-t border-white/10 pt-8">
+              <h2 className="font-serif text-2xl text-white">Other books in the collection</h2>
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+                {related.map((entry) => <Link key={entry.slug} href={entry.path} onClick={() => trackBookEvent("related_publication_click", { destination: entry.path, source_page: book.path })} className="inline-flex items-center gap-2 text-sm text-[#F3BA2F] hover:text-white">{entry.shortTitle} <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>)}
+                <Link href="/books" className="inline-flex items-center gap-2 text-sm text-white/65 hover:text-[#F3BA2F]">All Books &amp; Publications <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
+              </div>
+            </section>
+          </div>
+
+          <aside aria-label="Publication details" className="h-fit border border-white/10 p-5 sm:p-6">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#F3BA2F]">Book information</h2>
+            <dl className="mt-5 space-y-4 text-sm">
+              <div><dt className="text-xs text-white/35">Full title</dt><dd className="mt-1 text-white/75">{book.title}</dd></div>
+              <div><dt className="text-xs text-white/35">Subtitle</dt><dd className="mt-1 text-white/75">{subtitleOf(book)}</dd></div>
+              <div><dt className="text-xs text-white/35">Author</dt><dd className="mt-1 text-white/75"><a href="https://faisalorakzai.com/" className="hover:text-[#F3BA2F]">Faisal Orakzai</a></dd></div>
+              <div><dt className="text-xs text-white/35">Language</dt><dd className="mt-1 text-white/75">{book.language}</dd></div>
+              <div><dt className="text-xs text-white/35">Genre</dt><dd className="mt-1 text-white/75">{book.category?.join(", ")}</dd></div>
+              <div><dt className="text-xs text-white/35">Book type</dt><dd className="mt-1 text-white/75">{book.bookType}</dd></div>
+              {book.format && <div><dt className="text-xs text-white/35">Format</dt><dd className="mt-1 text-white/75">{book.format}</dd></div>}
+              {book.publisher && <div><dt className="text-xs text-white/35">Publisher</dt><dd className="mt-1 text-white/75">{book.publisher}</dd></div>}
+              {book.displayDate && <div><dt className="text-xs text-white/35">Publication date</dt><dd className="mt-1 text-white/75">{book.displayDate}</dd></div>}
+              <div><dt className="text-xs text-white/35">Retailer availability</dt><dd className="mt-1 text-white/75">{hasRetailer ? "See verified retailer links above." : "No verified retailer product links are available yet."}</dd></div>
+            </dl>
+            {hasRetailer && <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5"><AmazonButton book={book} location={book.path} /><GooglePlayButton book={book} location={book.path} /></div>}
+          </aside>
+        </div>
+      </div>
+    </div>
   );
 }

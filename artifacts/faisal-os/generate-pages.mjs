@@ -97,7 +97,7 @@ const ROUTES = [
     path: "books",
     title: "Books & Publications | Faisal Orakzai",
     description:
-      "Explore two books by Faisal Orakzai: The Sovereign Stack on blockchain infrastructure and I’m Orakzai on heritage, Pashtun identity, history and technology.",
+      "Explore books by Faisal Orakzai: Architecting Superintelligence on artificial intelligence and machine learning, The Sovereign Stack on blockchain, and I’m Orakzai on heritage and identity.",
     ogType: "website",
     image: "/books/the-sovereign-stack-cover.jpg",
     imageType: "image/jpeg",
@@ -109,7 +109,7 @@ const ROUTES = [
     path: "author/faisal-orakzai",
     title: "Author Profile | Faisal Orakzai",
     description:
-      "Official author profile for Faisal Orakzai, Pakistani technology entrepreneur, researcher and author of The Sovereign Stack and I’m Orakzai.",
+      "Official author profile for Faisal Orakzai, Pakistani technology entrepreneur, researcher and author of The Sovereign Stack, I’m Orakzai and Architecting Superintelligence.",
     ogType: "profile",
     image: "/faisal-profile-google.jpg",
     imageType: "image/jpeg",

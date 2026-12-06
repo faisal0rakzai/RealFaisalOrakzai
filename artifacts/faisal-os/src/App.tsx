@@ -42,6 +42,7 @@ const BooksDirectory = lazy(() => import("@/pages/Books").then((module) => ({ de
 const AuthorProfile = lazy(() => import("@/pages/Books").then((module) => ({ default: module.AuthorProfile })));
 const SovereignStackPage = lazy(() => import("@/pages/Books").then((module) => ({ default: module.SovereignStackPage })));
 const ImOrakzaiPage = lazy(() => import("@/pages/Books").then((module) => ({ default: module.ImOrakzaiPage })));
+const ArchitectingSuperintelligencePage = lazy(() => import("@/pages/Books").then((module) => ({ default: module.ArchitectingSuperintelligencePage })));
 
 function RouteLoading() {
   return (
@@ -93,6 +94,7 @@ function Router() {
                 <Route path="/research" component={Research} />
                 <Route path="/books/the-sovereign-stack" component={SovereignStackPage} />
                 <Route path="/books/im-orakzai" component={ImOrakzaiPage} />
+                <Route path="/books/architecting-superintelligence" component={ArchitectingSuperintelligencePage} />
                 <Route path="/author/faisal-orakzai" component={AuthorProfile} />
                 <Route path="/books" component={BooksDirectory} />
                 <Route path="/press" component={Press} />

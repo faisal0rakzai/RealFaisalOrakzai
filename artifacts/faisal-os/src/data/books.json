@@ -70,6 +70,47 @@
       "displayDate": "August 12, 2026",
       "format": "Kindle Edition",
       "language": "English"
+    },
+    {
+      "slug": "architecting-superintelligence",
+      "path": "/books/architecting-superintelligence",
+      "shortTitle": "Architecting Superintelligence",
+      "subtitle": "Beyond Artificial Intelligence",
+      "title": "Architecting Superintelligence: Beyond Artificial Intelligence",
+      "cover": "/books/architecting-superintelligence-cover.jpg",
+      "coverWidth": 1024,
+      "coverHeight": 1536,
+      "imageAlt": "Architecting Superintelligence: Beyond Artificial Intelligence by Faisal Orakzai book cover.",
+      "description": "An exploration of the scientific foundations, computational architectures, learning mechanisms, capabilities, limitations, risks and future possibilities of superintelligent systems. The book examines the evolution of intelligence, artificial intelligence, neural networks, machine learning, advanced reasoning and the challenges of AI safety and alignment.",
+      "directoryDescription": "An exploration of the scientific foundations, computational architectures, learning mechanisms, capabilities, limitations, risks and future possibilities of superintelligent systems. The book examines the evolution of intelligence, artificial intelligence, neural networks, machine learning, advanced reasoning and the challenges of AI safety and alignment.",
+      "aboutParagraphs": [
+        "Could machines eventually develop intelligence that surpasses human cognitive capabilities? What scientific principles, computational architectures and learning mechanisms could make such systems possible?",
+        "Architecting Superintelligence explores the scientific foundations, architecture, capabilities, risks and future possibilities of advanced intelligent systems.",
+        "Beginning with the fundamental concepts of intelligence, the book examines the evolution of intelligent systems from biological intelligence to artificial intelligence and explores the theoretical foundations of machine intelligence.",
+        "It investigates neural networks, deep learning, machine learning, mathematical principles, computational intelligence, advanced reasoning, memory, planning, Artificial General Intelligence (AGI), and the possibility of Superintelligence (SI).",
+        "The book also addresses the limitations, safety challenges, alignment questions, ethical considerations and governance issues associated with increasingly advanced artificial intelligence.",
+        "Written for students, technology professionals, researchers, developers and readers interested in the future of intelligence, this work provides a structured exploration of one of the most significant questions in modern science and technology.",
+        "The future of intelligence is not only about building more powerful machines. It is also about understanding what intelligence can become."
+      ],
+      "topics": [
+        "Foundations and Evolution of Intelligence",
+        "Scientific Foundations of Artificial Intelligence",
+        "Neural Networks and Computational Intelligence",
+        "Machine Learning and Intelligent Adaptation",
+        "Deep Learning and Advanced Architectures",
+        "Reasoning, Memory and Problem-Solving",
+        "Artificial General Intelligence",
+        "Superintelligence: Concepts and Possibilities",
+        "AI Safety and Alignment",
+        "Ethics, Governance and the Future of Intelligence"
+      ],
+      "category": ["Artificial Intelligence", "Computer Science", "Machine Learning"],
+      "bookType": "Non-fiction / Scientific and Technical",
+      "language": "English",
+      "seoTitle": "Architecting Superintelligence: Beyond Artificial Intelligence | Faisal Orakzai",
+      "seoDescription": "Explore Architecting Superintelligence by Faisal Orakzai, a scientific exploration of artificial intelligence, machine learning, neural networks, AGI and the future of superintelligent systems.",
+      "seoKeywords": "Architecting Superintelligence, Faisal Orakzai, superintelligence book, Beyond Artificial Intelligence, artificial intelligence book, AGI, neural networks, AI safety and alignment",
+      "authorBio": "Faisal Orakzai is a Pakistani technology entrepreneur and author with interests in artificial intelligence, blockchain infrastructure, computer science and emerging technologies. His work explores the architecture and future possibilities of intelligent systems and the technological developments shaping the digital world."
     }
   ]
 }
