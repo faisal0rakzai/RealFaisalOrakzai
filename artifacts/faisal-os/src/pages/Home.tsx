@@ -402,6 +402,20 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── ORAKZAI FOUNDATION ── */}
+      <section className="relative py-24 border-t border-[#F3BA2F]/10 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 70% 60% at 78% 20%, rgba(30,89,72,0.24) 0%, transparent 65%)" }} />
+        <div className="relative z-10 max-w-7xl mx-auto px-6 grid lg:grid-cols-[1.1fr_.9fr] gap-12 items-center">
+          <div>
+            <div className="flex items-center gap-3 mb-5"><div className="h-px w-8 bg-[#F3BA2F]" /><span className="text-[#F3BA2F] font-mono text-xs tracking-[0.35em] uppercase">Independent humanitarian initiative</span></div>
+            <h2 className="text-4xl md:text-6xl font-bold leading-tight">Orakzai <span className="gold-gradient">Foundation</span></h2>
+            <p className="mt-6 text-white/55 text-lg leading-relaxed max-w-2xl">Building a stronger and more equitable global community. Founded by Faisal Orakzai, the Foundation’s vision is to support people, strengthen communities and expand opportunity through responsible humanitarian action.</p>
+            <Link href="/orakzai-foundation/"><span className="mt-8 inline-flex items-center gap-2 text-[#F3BA2F] font-mono text-[10px] tracking-[0.22em] uppercase border-b border-[#F3BA2F]/40 pb-2 cursor-pointer">Explore the Foundation <ArrowRight className="h-4 w-4" /></span></Link>
+          </div>
+          <div className="border border-[#F3BA2F]/15 bg-[#123c31]/40 p-8 md:p-10"><p className="font-serif text-2xl md:text-3xl leading-relaxed text-white/80">“A connected, empowered, and resilient global community.”</p><p className="mt-6 text-[#F3BA2F]/60 font-mono text-[10px] tracking-[0.25em] uppercase">Orakzai Foundation vision</p></div>
+        </div>
+      </section>
+
       {/* ── MANIFESTO / PHILOSOPHY ── */}
       <section className="relative py-32 border-t border-[#F3BA2F]/10 overflow-hidden">
         <ConstellationBg />

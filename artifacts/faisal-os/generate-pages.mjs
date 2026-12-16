@@ -35,6 +35,20 @@ const ROUTES = [
     ogType: "profile",
   },
   {
+    path: "orakzai-foundation",
+    title: "Faisal Orakzai & Orakzai Foundation | Founder & Mission",
+    description:
+      "Discover Faisal Orakzai's founding vision for Orakzai Foundation, its humanitarian mission, leadership, community initiatives and global development objectives.",
+    ogType: "profile",
+    image: "/orakzai-foundation-logo.png",
+    imageType: "image/png",
+    imageWidth: 1024,
+    imageHeight: 1024,
+    imageAlt: "Orakzai Foundation official logo",
+    noscript:
+      "Orakzai Foundation is an independent community and humanitarian initiative founded by Faisal Orakzai. Explore its mission, vision, values, ten service areas, governance approach and official links at orakzai.org.",
+  },
+  {
     path: "education",
     title: "Education & Professional Programs — Faisal Orakzai",
     description:
